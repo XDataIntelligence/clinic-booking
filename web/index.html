@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Appointment Booking</title>
+  <style>
+    /* Styles are inlined on purpose so the page stays exactly two files
+       (index.html + app.js) with no build step (docs/architecture.md §6). */
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      color: #1f2933;
+      background: #f5f7fa;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+    h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
+    .subtitle { color: #5b6b7c; margin: 0 0 1.75rem; }
+    h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4e9f0;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 2px rgba(31, 41, 51, 0.05);
+    }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+    input {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #ffffff;
+      margin-bottom: 1rem;
+    }
+    input:focus { border-color: #2563eb; outline: 2px solid #2563eb; outline-offset: 1px; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1.25rem;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cancel-button {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #f2c1c1;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.9rem;
+    }
+    .cancel-button:hover { background: #fef2f2; }
+    #error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 0.6rem 0.9rem;
+      margin: 0 0 1.5rem;
+    }
+    [hidden] { display: none !important; }
+    #appointments { list-style: none; margin: 0; padding: 0; }
+    .appointment {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .appointment:last-child { border-bottom: none; }
+    .appointment-details { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+    .appointment-time { color: #5b6b7c; font-size: 0.9rem; }
+    .status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status.booked { color: #065f46; background: #d1fae5; }
+    .status.cancelled { color: #991b1b; background: #fee2e2; }
+    .empty { color: #5b6b7c; font-style: italic; padding: 0.75rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Clinic Appointment Booking</h1>
+    <p class="subtitle">Book an appointment, see the schedule, and cancel if your plans change.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Book an appointment</h2>
+      <form id="booking-form">
+        <label for="patient-name">Patient name</label>
+        <input id="patient-name" name="patient_name" type="text"
+               placeholder="e.g. Jane Doe" maxlength="200" autocomplete="name" required>
+
+        <label for="appointment-time">Appointment date & time</label>
+        <input id="appointment-time" name="appointment_time" type="datetime-local" required>
+
+        <button id="book-button" type="submit">Book</button>
+      </form>
+    </section>
+
+    <!-- Validation (422) and API errors are shown here by app.js. -->
+    <p id="error" role="alert" hidden></p>
+
+    <section class="card">
+      <h2>Appointments</h2>
+      <!-- Rendered by app.js from GET /appointments. -->
+      <ul id="appointments"></ul>
+    </section>
+  </main>
+
+  <!-- Same origin as the API: the FastAPI app serves this file at /app.js. -->
+  <script src="app.js"></script>
+</body>
+</html>
