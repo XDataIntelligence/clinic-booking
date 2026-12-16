@@ -30,8 +30,26 @@ jobs:
         run: |
           TAG="${{ github.event.release.tag_name || 'manual' }}"
           docker build -t "${{ steps.img.outputs.name }}:$TAG" -t "${{ steps.img.outputs.name }}:latest" .
-          docker push "${{ steps.img.outputs.name }}:$TAG"
-          docker push "${{ steps.img.outputs.name }}:latest"
+
+          # ghcr.io occasionally denies the manifest push while accepting the
+          # blob uploads (auth propagation lag, seen on the first v1.0.0
+          # publish: every layer reported "Pushed" and then the manifest got
+          # "error from registry: denied"). Retry with backoff before failing.
+          push_with_retry() {
+            image="$1"
+            for attempt in 1 2 3; do
+              if docker push "$image"; then
+                echo "pushed $image (attempt $attempt)"
+                return 0
+              fi
+              echo "::warning::push of $image failed (attempt $attempt/3), retrying in $((attempt * 15))s"
+              sleep "$((attempt * 15))"
+            done
+            echo "::error::push of $image failed after 3 attempts"
+            return 1
+          }
+          push_with_retry "${{ steps.img.outputs.name }}:$TAG"
+          push_with_retry "${{ steps.img.outputs.name }}:latest"
 
       - name: Verify the published image runs
         run: |

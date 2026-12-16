@@ -23,3 +23,13 @@ Releases publish a Docker image to `ghcr.io`.
 - Python, dependencies in `requirements.txt`
 - Tests in `tests/` (pytest)
 - `Dockerfile` that serves on port 8000 and answers `GET /health` with 200
+
+## Release & CD
+
+- Releases are cut by DevOps from `main` (green CI required) with a `vX.Y.Z` tag.
+- Publishing a release triggers the `cd` workflow (`.github/workflows/cd.yml`):
+  it builds the image and pushes `ghcr.io/xdataintelligence/clinic-booking:<tag>`
+  and `:latest`, then re-verifies `GET /health` inside the published image.
+- The image push retries up to 3 times with backoff: ghcr.io occasionally
+  denies the manifest push (auth propagation lag) while accepting the layer
+  uploads - a transient failure that a retry resolves.
